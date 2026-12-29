@@ -1,0 +1,87 @@
+--- a/src/lossless/decoder/huffman.rs
++++ b/src/lossless/decoder/huffman.rs
+@@ -184,6 +184,18 @@
+         })
+     }
+ 
++    pub(crate) fn table_bytes(&self) -> usize {
++        let entries = match &self.0 {
++            HuffmanTreeInner::Single(_) => 0,
++            HuffmanTreeInner::Tree {
++                primary_table,
++                secondary_table,
++                ..
++            } => primary_table.capacity() + secondary_table.capacity(),
++        };
++        std::mem::size_of::<Self>() + 2 * entries
++    }
++
+     pub(crate) const fn is_single_node(&self) -> bool {
+         matches!(self.0, HuffmanTreeInner::Single(_))
+     }
+--- a/src/lossless/decoder/mod.rs
++++ b/src/lossless/decoder/mod.rs
+@@ -37,6 +37,10 @@
+ 
+ const NUM_TRANSFORM_TYPES: usize = 4;
+ 
++/// A small file can ask for 65536 groups of codes with 10 KiB of tables each. libwebp never makes
++/// more than 2600 groups.
++const MAX_TABLE_BYTES: usize = 32 << 20;
++
+ //Decodes lossless WebP images
+ #[derive(Debug)]
+ pub(crate) struct LosslessDecoder<R> {
+@@ -305,6 +309,7 @@
+         }
+ 
+         let mut hufftree_groups = Vec::new();
++        let mut table_bytes = 0;
+ 
+         for _i in 0..num_huff_groups {
+             let mut group: HuffmanCodeGroup = Default::default();
+@@ -317,8 +322,12 @@
+                 }
+ 
+                 let tree = self.read_huffman_code(alphabet_size)?;
++                table_bytes += tree.table_bytes();
+                 group[j] = tree;
+             }
++            if table_bytes > MAX_TABLE_BYTES {
++                return Err(DecodingError::MemoryLimitExceeded);
++            }
+             hufftree_groups.push(group);
+         }
+ 
+--- a/src/lossy/mod.rs
++++ b/src/lossy/mod.rs
+@@ -1246,10 +1246,16 @@
+     /// Decodes the current frame
+     pub fn decode_frame(r: R) -> Result<Frame, DecodingError> {
+         let decoder = Self::new(r);
+-        decoder.decode_frame_()
++        decoder.decode_frame_(true)
+     }
+ 
+-    fn decode_frame_(mut self) -> Result<Frame, DecodingError> {
++    /// Decodes the current frame without the loop filter
++    pub fn decode_frame_unfiltered(r: R) -> Result<Frame, DecodingError> {
++        let decoder = Self::new(r);
++        decoder.decode_frame_(false)
++    }
++
++    fn decode_frame_(mut self, loop_filter: bool) -> Result<Frame, DecodingError> {
+         self.read_frame_header()?;
+ 
+         for mby in 0..self.mbheight as usize {
+@@ -1285,6 +1291,10 @@
+             self.left_border_v = vec![129u8; 1 + 8];
+         }
+ 
++        if !loop_filter {
++            return Ok(self.frame);
++        }
++
+         //do loop filtering
+         for mby in 0..self.mbheight as usize {
+             for mbx in 0..self.mbwidth as usize {

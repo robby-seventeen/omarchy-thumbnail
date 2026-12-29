@@ -1,0 +1,31 @@
+[package]
+name = "omarchy-thumbnail"
+version = "0.1.0"
+edition = "2024"
+description = "Make a JPEG thumbnail from one still image"
+license = "MIT"
+repository = "https://github.com/robby-seventeen/omarchy-thumbnail"
+
+[dependencies]
+fast_image_resize = { version = "6.2", default-features = false, features = ["std"] }
+gif = { version = "0.14.2", default-features = false, features = ["std"] }
+image = { version = "0.25.10", default-features = false, features = ["bmp"] }
+# image-webp 0.2.5 plus vendor/image-webp.patch. See DECISIONS.md.
+image-webp = { path = "vendor/image-webp" }
+jpeg-encoder = { version = "0.7.1", features = ["simd"] }
+png = "0.18.1"
+rustix = { version = "1.1.7", default-features = false, features = ["process", "std", "time"] }
+zune-jpeg = { version = "0.5.19", features = ["arith"] }
+
+[dev-dependencies]
+# This also keeps the published image-webp in Cargo.lock, so `cargo audit` covers the copy in vendor/.
+image = { version = "0.25.10", default-features = false, features = ["bmp", "gif", "jpeg", "png", "webp"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true
+trim-paths = "all"
