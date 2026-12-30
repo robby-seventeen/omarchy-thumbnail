@@ -13,7 +13,7 @@ The findings about this project's own files were fixed the same day. The review 
 | 5. Valid-enough files are refused | fixed | All samples give a thumbnail. BMP with a 64-byte OS/2 header is still refused. |
 | 6. Other formats are refused | open | Your call. `DECISIONS.md` lists the difference. |
 | 7. `--size` has no upper bound | fixed | Sides over 4096 give exit 2. |
-| 8. Upstream cannot run the swap | addressed | Package, `PKGBUILD`, recipe and migration are prepared; `patches/menu-images-test.patch` is carried in the PR description until test edits are permitted. |
+| 8. Upstream cannot run the swap | fixed | Package, `PKGBUILD`, recipe, migration and test update are in the PRs. |
 | 9. Crop one pixel off | fixed | Every orientation gives the same thumbnail. |
 | 10. Errors name the wrong file | fixed | Also long output names and stale temp files. |
 | 11. The limits test cannot fail | fixed | 18 tests replace the 7. They were checked by breaking the code on purpose (`RESULTS.md`). |
@@ -48,7 +48,7 @@ Reviewers on other models went over the code once more: a security reviewer for 
 | ICC and Extended XMP between JPEG scans are kept (16 MiB each) outside the 384 MiB estimate | fixed | `jpeg_set_max_metadata_size(0)`. A crafted progressive JPEG with 15 MB of inter-scan ICC peaked 50 MB before and 34 MB after; orientation is read from the header first, so it is unaffected. |
 | The resizer and output add to memory beyond the 384 MiB estimate | documented | At 4096x4096 a 11328x11328 PNG peaks 552 MiB (under the 640 MiB address-space limit); `DECISIONS.md` item 6 now states this. No refusal change. |
 
-Packaging is in place: `packaging/PKGBUILD` builds `omarchy-thumbnail` from tag `v0.1.0` of `robby-seventeen/omarchy-thumbnail` under MIT, `omarchy-pkgs` carries the recipe and conditional depends for `omarchy` and `omarchy-dev`, and upstream adds the package to `install/omarchy-base.packages`, removes `libvips`, and adds `migrations/1798555716.sh`. The five-format caveat goes in the PR description, and `patches/menu-images-test.patch` is carried there because test-edit permission was not given. With the swap applied and that patch, all 17 checks in `menu-images-test.sh` pass.
+Packaging is in place: `packaging/PKGBUILD` builds `omarchy-thumbnail` from tag `v0.1.0` of `robby-seventeen/omarchy-thumbnail` under MIT, `omarchy-pkgs` carries the recipe and conditional depends for `omarchy` and `omarchy-dev`, and upstream adds the package to `install/omarchy-base.packages`, removes `libvips`, and adds `migrations/1798555716.sh`. The five-format caveat is in the PR description, and the test update is committed on the branch; all 17 checks in `menu-images-test.sh` pass.
 
 ## The review
 

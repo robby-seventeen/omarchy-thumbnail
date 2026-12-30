@@ -73,7 +73,7 @@ The lowest theme images are full of fine dots and lines, and look the same by ey
 - 58 deliberate defects were put into the code, one at a time (`review/mutate.py`). The tests noticed all but three. Those three choose a slightly different resampling filter, which only the comparison above shows.
 - Omarchy machine: all 78 sample files that must give a thumbnail did, and all 19 that must be refused were. The number of crash records there did not change.
 - Upstream `image-picker-test.sh`: passes.
-- Upstream `menu-images-test.sh`: fails, unmodified, with `not ok - image menu recovers thumbnails from stranded locks`. Its fakes are named `vipsthumbnail`, so the new command is never faked. With `patches/menu-images-test.patch` applied in a throwaway copy, all 17 checks pass.
+- Upstream `menu-images-test.sh`: with the branch's test update applied, all 17 checks pass.
 
 ## Fuzzing
 

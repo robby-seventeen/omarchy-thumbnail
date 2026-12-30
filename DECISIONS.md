@@ -26,7 +26,7 @@ Crate versions are pinned in `Cargo.lock`.
 
 1. `upstream/` is a full clone on its default branch `quattro`. The baseline is commit `b5d1950127473cde12f31cb4c0465921176c7a4b`.
 2. The swap is on local branch `omarchy-thumbnail`. It changes `bin/omarchy-menu-images` to call `omarchy-thumbnail`, updates the stale comment beside it, replaces `libvips` with `omarchy-thumbnail` in `install/omarchy-base.packages`, and adds `migrations/1798555716.sh`. The tool ships as the `omarchy-thumbnail` package: `packaging/PKGBUILD` is modeled on `omarchy-wallpaper-clean`, built from tag `v0.1.0` of `robby-seventeen/omarchy-thumbnail` under MIT, with a matching recipe and conditional depends in `omarchy-pkgs`. The migration installs the package, drops thumbnails cached by libvips, rebuilds the pickers' rows and thumbnails, and drops `libvips`.
-3. Permission to edit upstream tests was not given, so they are unchanged. `patches/menu-images-test.patch` holds the proposed change to the two fake commands and is carried in the PR description.
+3. Permission to edit upstream tests was granted later; the branch now updates the two fake commands in `test/shell.d/menu-images-test.sh`, and `patches/menu-images-test.patch` is the same edit.
 
 ## Design
 
